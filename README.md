@@ -22,7 +22,9 @@ HostelConnect is a full-stack hostel management platform built using the **MERN 
 
 The platform allows students to raise complaints, track their complaint status, and view hostel notices, while administrators can efficiently manage complaints and publish important announcements through dedicated dashboards.
 
-The project demonstrates practical full-stack development skills including REST API development, JWT authentication, MongoDB integration, responsive frontend development, and cloud deployment.
+Complaints are automatically analyzed by the **Google Gemini API** on submission: Gemini assigns a category and priority, writes a short summary, explains the priority, and suggests an action for the admin. Urgent safety issues are flagged as Critical, administrators can manually override any AI classification, and complaint submission still succeeds if Gemini is unavailable.
+
+The project demonstrates practical full-stack development skills including REST API development, JWT authentication, MongoDB integration, AI-assisted triage, responsive frontend development, and cloud deployment.
 
 ---
 
@@ -33,18 +35,27 @@ The project demonstrates practical full-stack development skills including REST 
 - User Registration & Login
 - Secure JWT Authentication
 - Student Dashboard
-- Raise Hostel Complaints
+- Raise Hostel Complaints (auto-classified by Gemini)
 - Track Complaint Status
 - View Hostel Notices
 - Responsive Dashboard
 
 ## 👨‍💼 Administrator
 
-- Admin Dashboard
-- View All Complaints
+- Admin Dashboard with AI Complaint Triage
+- View All Complaints with AI Category & Priority
+- Override AI Category & Priority Manually
+- View AI Summary, Priority Reason & Suggested Action
 - Update Complaint Status
 - Create & Manage Notices
 - Dashboard Statistics
+
+## 🤖 AI Complaint Classification
+
+- Categories: Plumbing, Electrical, Cleaning, Internet, Maintenance, Furniture, Other
+- Priorities: Critical, High, Medium, Low (urgent safety issues always receive Critical)
+- Structured JSON output validated before saving to MongoDB
+- Graceful fallback: complaints are saved even if Gemini fails or is unconfigured
 
 ## 🔒 Security
 
@@ -69,6 +80,7 @@ The project demonstrates practical full-stack development skills including REST 
 
 - Node.js
 - Express.js
+- Google Gemini API (`@google/genai`)
 
 ### Database
 
@@ -99,6 +111,8 @@ HostelConnect
 │   ├── middleware
 │   ├── models
 │   ├── routes
+│   ├── services
+│   ├── utils
 │   └── server.js
 │
 ├── frontend
@@ -178,10 +192,20 @@ Configure the following variables before running the project.
 - `PORT`
 - `MONGO_URI`
 - `JWT_SECRET`
+- `GEMINI_API_KEY` (required for AI classification; complaints still submit without it)
+- `GEMINI_MODEL` (optional, defaults to `gemini-3.6-flash`)
 
 ### Frontend
 
 - `VITE_API_URL`
+
+---
+
+# 🤖 AI Classification API
+
+- `POST /complaints` (student): sends `title` and `description` to Gemini and stores the validated result in `aiAnalysis` alongside the complaint. `status` is never set by AI.
+- `PATCH /complaints/:id/ai-analysis` (admin): `{ "category": "maintenance", "priority": "low" }` overrides the AI classification, records `source: "manual"`, `overriddenBy`, and `overriddenAt`, and leaves `status` unchanged.
+- `POST /api/ai/analyze-complaint` (authenticated): returns a Gemini classification without creating a complaint.
 
 ---
 
