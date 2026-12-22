@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import api from "../services/api";
 import AuthLayout from "../components/auth/AuthLayout";
 import AuthInput from "../components/auth/AuthInput";
+import PasswordInput from "../components/auth/PasswordInput";
 import AuthButton from "../components/auth/AuthButton";
 
 export default function Register() {
@@ -27,11 +28,11 @@ export default function Register() {
 
   const register = async (e) => {
     e.preventDefault();
-
     setError("");
 
     if (form.password !== form.confirmPassword) {
-      return setError("Passwords do not match.");
+      setError("Passwords do not match.");
+      return;
     }
 
     try {
@@ -45,10 +46,7 @@ export default function Register() {
 
       navigate("/login");
     } catch (err) {
-      setError(
-        err.response?.data?.message ||
-          "Registration failed."
-      );
+      setError(err.response?.data?.message || "Registration failed. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -56,15 +54,23 @@ export default function Register() {
 
   return (
     <AuthLayout
-      title="Create Account"
-      subtitle="Register to HostelConnect"
+      title="Create your account"
+      subtitle="Get started with HostelConnect."
     >
       <form onSubmit={register} className="space-y-4">
+        {error && (
+          <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-700" role="alert">
+            {error}
+          </div>
+        )}
+
         <AuthInput
-          label="Full Name"
+          label="Full name"
           name="name"
           value={form.name}
           onChange={handleChange}
+          placeholder="Your full name"
+          autoComplete="name"
           required
         />
 
@@ -74,48 +80,45 @@ export default function Register() {
           name="email"
           value={form.email}
           onChange={handleChange}
+          placeholder="you@example.com"
+          autoComplete="email"
           required
         />
 
-        <AuthInput
+        <PasswordInput
           label="Password"
-          type="password"
           name="password"
           value={form.password}
           onChange={handleChange}
+          placeholder="Create a password"
+          autoComplete="new-password"
           required
         />
 
-        <AuthInput
-          label="Confirm Password"
-          type="password"
+        <PasswordInput
+          label="Confirm password"
           name="confirmPassword"
           value={form.confirmPassword}
           onChange={handleChange}
+          placeholder="Confirm your password"
+          autoComplete="new-password"
           required
         />
 
-        {error && (
-          <div className="rounded-lg bg-red-100 p-3 text-red-600 text-sm">
-            {error}
-          </div>
-        )}
-
-        <AuthButton
-          text="Create Account"
-          loading={loading}
-        />
+        <div className="pt-2">
+          <AuthButton text="Create account" loading={loading} />
+        </div>
       </form>
 
-      <div className="mt-6 text-center text-sm">
+      <p className="mt-6 text-center text-sm text-slate-600">
         Already have an account?{" "}
         <Link
           to="/login"
-          className="font-semibold text-blue-600 hover:underline"
+          className="font-medium text-blue-600 hover:text-blue-700 hover:underline underline-offset-4"
         >
-          Login
+          Sign in
         </Link>
-      </div>
+      </p>
     </AuthLayout>
   );
 }

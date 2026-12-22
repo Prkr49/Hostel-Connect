@@ -7,16 +7,17 @@ function AuthInput({
   placeholder = "",
   icon,
   required = false,
+  autoComplete,
 }) {
   return (
-    <div className="mb-5">
-      <label className="block mb-2 text-sm font-medium text-gray-700">
+    <div className="space-y-1.5">
+      <label className="block text-sm font-medium text-slate-700">
         {label}
       </label>
 
       <div className="relative">
         {icon && (
-          <div className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">
+          <div className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">
             {icon}
           </div>
         )}
@@ -28,23 +29,26 @@ function AuthInput({
           onChange={onChange}
           placeholder={placeholder}
           required={required}
+          autoComplete={autoComplete}
           className={`
             w-full
-            rounded-xl
+            rounded-lg
             border
-            border-gray-300
-            ${icon ? "pl-12" : "pl-4"}
-            pr-4
-            py-3
+            border-slate-300
+            ${icon ? "pl-10" : "pl-3"}
+            pr-3
+            py-2.5
             bg-white
-            text-gray-900
-            placeholder:text-gray-400
+            text-sm
+            text-slate-900
+            placeholder:text-slate-400
             outline-none
-            transition
-            duration-200
-            focus:ring-2
-            focus:ring-blue-500
-            focus:border-blue-500
+            transition-colors
+            duration-150
+            hover:border-slate-400
+            focus:border-blue-600
+            focus:ring-4
+            focus:ring-blue-600/10
           `}
         />
       </div>
