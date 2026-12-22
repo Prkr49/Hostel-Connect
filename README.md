@@ -209,11 +209,5 @@ Configure the following variables before running the project.
 
 ---
 
-# 🚀 Future Improvements
-
-- Email Notifications
-- File Attachments for Complaints
-- Search & Filtering
-- Dashboard Analytics
 
 
