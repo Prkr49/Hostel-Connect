@@ -1,5 +1,12 @@
 const mongoose = require("mongoose");
 
+const {
+  AI_CATEGORIES,
+  AI_PRIORITIES,
+  COMPLAINT_CATEGORIES,
+  COMPLAINT_PRIORITIES
+} = require("../utils/aiAnalysis");
+
 const complaintSchema = new mongoose.Schema(
   {
     title: {
@@ -14,36 +21,62 @@ const complaintSchema = new mongoose.Schema(
 
     category: {
       type: String,
-      enum: [
-        "plumbing",
-        "electrical",
-        "cleanliness",
-        "food",
-        "maintenance",
-        "security",
-        "harassment",
-        "ragging",
-        "noise",
-        "accommodation",
-        "internet",
-        "other"
-      ],
+      enum: COMPLAINT_CATEGORIES,
       default: "other"
     },
 
     priority: {
       type: String,
-      enum: [
-        "low",
-        "medium",
-        "high",
-        "critical"
-      ],
+      enum: COMPLAINT_PRIORITIES,
       default: "medium"
     },
 
     summary: {
       type: String
+    },
+
+    aiAnalysis: {
+      category: {
+        type: String,
+        enum: AI_CATEGORIES
+      },
+
+      priority: {
+        type: String,
+        enum: AI_PRIORITIES
+      },
+
+      summary: {
+        type: String
+      },
+
+      priorityReason: {
+        type: String
+      },
+
+      suggestedAction: {
+        type: String
+      },
+
+      source: {
+        type: String,
+        enum: ["gemini", "manual"],
+        default: "gemini"
+      },
+
+      overriddenBy: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "User"
+      },
+
+      overriddenAt: {
+        type: Date
+      },
+
+      analyzedAt: {
+        type: Date,
+        default: Date.now
+      }
     },
 
     sensitive: {

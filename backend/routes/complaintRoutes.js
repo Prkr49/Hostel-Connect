@@ -8,6 +8,7 @@ const {
   getComplaints,
   createComplaint,
   updateComplaintStatus,
+  overrideAiAnalysis,
   deleteComplaint
 } = require("../controllers/complaintController");
 
@@ -16,6 +17,8 @@ router.get("/", protect, getComplaints);
 router.post("/", protect, createComplaint);
 
 router.patch("/:id/status", protect, admin, updateComplaintStatus);
+
+router.patch("/:id/ai-analysis", protect, admin, overrideAiAnalysis);
 
 router.delete("/:id", protect, admin, deleteComplaint);
 

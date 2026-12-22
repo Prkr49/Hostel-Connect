@@ -149,6 +149,45 @@ function Complaints() {
         }
     };
 
+    const handleAiOverride = async (id, aiAnalysis) => {
+        try {
+            const token = localStorage.getItem("token");
+
+            const response = await api.patch(
+                `/complaints/${id}/ai-analysis`,
+                aiAnalysis,
+                {
+                    headers: {
+                        Authorization: `Bearer ${token}`
+                    }
+                }
+            );
+
+            setComplaints(
+                complaints.map(
+                    (complaint) =>
+                        complaint._id === id
+                            ? response.data.complaint
+                            : complaint
+                )
+            );
+
+            setMessage(
+                "AI classification updated successfully"
+            );
+
+            setError("");
+
+        } catch (error) {
+            setMessage("");
+
+            setError(
+                error.response?.data?.message ||
+                "Something went wrong."
+            );
+        }
+    };
+
     // Delete complaint
     const handleDeleteComplaint = async (id) => {
         try {
@@ -373,6 +412,9 @@ function Complaints() {
                                 role={role}
                                 onStatusChange={
                                     handleStatusChange
+                                }
+                                onAiOverride={
+                                    handleAiOverride
                                 }
                                 onDelete={
                                     handleDeleteComplaint

@@ -1,4 +1,5 @@
 const express = require("express");
+const protect = require("../middleware/authMiddleware");
 
 const {
   analyzeComplaintController,
@@ -8,6 +9,7 @@ const router = express.Router();
 
 router.post(
   "/analyze-complaint",
+  protect,
   analyzeComplaintController
 );
 

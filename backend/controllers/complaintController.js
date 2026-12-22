@@ -1,6 +1,12 @@
 const Complaint = require("../models/Complaint");
 const generateTrackingId = require("../utils/generateTrackingId");
 const serializeComplaint = require("../utils/complaintSerializer");
+const { analyzeComplaint } = require("../services/aiComplaintService");
+const {
+    COMPLAINT_CATEGORIES,
+    COMPLAINT_PRIORITIES,
+    validateOverride
+} = require("../utils/aiAnalysis");
 
 
 const getComplaints = async (req, res) => {
@@ -102,6 +108,32 @@ const createComplaint = async (req, res) => {
         }
 
 
+        let aiAnalysis = null;
+
+        try {
+
+            const analysis =
+                await analyzeComplaint({
+                    title,
+                    description
+                });
+
+            aiAnalysis = {
+                ...analysis,
+                source: "gemini",
+                analyzedAt: new Date()
+            };
+
+        } catch (aiError) {
+
+            console.error(
+                "Gemini analysis failed; continuing without AI classification:",
+                aiError.message
+            );
+
+        }
+
+
         const complaint =
             await Complaint.create({
 
@@ -109,12 +141,23 @@ const createComplaint = async (req, res) => {
 
                 description,
 
-                category:
-                    category || "normal",
+                category: aiAnalysis
+                    ? aiAnalysis.category
+                    : COMPLAINT_CATEGORIES.includes(category)
+                    ? category
+                    : "other",
 
-                priority,
+                priority: aiAnalysis
+                    ? aiAnalysis.priority
+                    : COMPLAINT_PRIORITIES.includes(priority)
+                    ? priority
+                    : undefined,
 
-                summary,
+                summary: aiAnalysis
+                    ? aiAnalysis.summary
+                    : summary,
+
+                aiAnalysis: aiAnalysis || undefined,
 
                 student:
                     req.user.id,
@@ -301,6 +344,99 @@ const updateComplaintStatus = async (req, res) => {
 };
 
 
+const overrideAiAnalysis = async (req, res) => {
+
+    try {
+
+        const { category, priority } = req.body;
+
+        let override;
+
+        try {
+
+            override = validateOverride({
+                category,
+                priority
+            });
+
+        } catch (error) {
+
+            return res.status(400).json({
+                message: error.message
+            });
+
+        }
+
+
+        const complaint =
+            await Complaint.findById(
+                req.params.id
+            );
+
+
+        if (!complaint) {
+
+            return res.status(404).json({
+                message:
+                    "Complaint not found"
+            });
+
+        }
+
+
+        const previousAnalysis =
+            complaint.aiAnalysis
+                ? typeof complaint.aiAnalysis.toObject === "function"
+                    ? complaint.aiAnalysis.toObject()
+                    : complaint.aiAnalysis
+                : {};
+
+
+        complaint.aiAnalysis = {
+            ...previousAnalysis,
+            category: override.category,
+            priority: override.priority,
+            source: "manual",
+            overriddenBy: req.user.id,
+            overriddenAt: new Date(),
+            analyzedAt:
+                previousAnalysis.analyzedAt ||
+                new Date()
+        };
+
+        complaint.category = override.category;
+        complaint.priority = override.priority;
+
+        await complaint.save();
+
+
+        const serializedComplaint =
+            serializeComplaint(
+                complaint,
+                req.user
+            );
+
+
+        res.status(200).json({
+            message:
+                "AI classification overridden successfully",
+
+            complaint:
+                serializedComplaint
+        });
+
+
+    } catch (error) {
+
+        res.status(500).json({
+            message: error.message
+        });
+
+    }
+
+};
+
+
 const deleteComplaint = async (req, res) => {
 
     try {
@@ -348,6 +484,8 @@ module.exports = {
     createComplaint,
 
     updateComplaintStatus,
+
+    overrideAiAnalysis,
 
     deleteComplaint
 

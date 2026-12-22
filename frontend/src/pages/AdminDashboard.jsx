@@ -14,11 +14,34 @@ import {
     DocumentTextIcon
 } from "@heroicons/react/24/outline";
 
+const PRIORITY_ORDER = [
+    "critical",
+    "high",
+    "medium",
+    "low"
+];
+
+const PRIORITY_BADGES = {
+    critical: "bg-red-100 text-red-700",
+    high: "bg-orange-100 text-orange-700",
+    medium: "bg-yellow-100 text-yellow-700",
+    low: "bg-green-100 text-green-700"
+};
+
+function formatLabel(value) {
+    return value
+        ? value
+              .replace("_", " ")
+              .replace(/\b\w/g, (char) => char.toUpperCase())
+        : "Unavailable";
+}
+
 function AdminDashboard() {
 
     const navigate = useNavigate();
 
     const [dashboard, setDashboard] = useState(null);
+    const [aiComplaints, setAiComplaints] = useState([]);
     const [loading, setLoading] = useState(true);
 
     const [title, setTitle] = useState("");
@@ -38,6 +61,16 @@ function AdminDashboard() {
             ? "Good Afternoon 🌤️"
             : "Good Evening 🌙";
 
+    const criticalAiCount = aiComplaints.filter(
+        (complaint) =>
+            complaint.aiAnalysis.priority === "critical"
+    ).length;
+
+    const highAiCount = aiComplaints.filter(
+        (complaint) =>
+            complaint.aiAnalysis.priority === "high"
+    ).length;
+
     useEffect(() => {
 
         const fetchDashboard = async () => {
@@ -47,19 +80,46 @@ function AdminDashboard() {
                 const token =
                     localStorage.getItem("token");
 
-                const response =
-                    await api.get(
-                        "/dashboard",
-                        {
-                            headers: {
-                                Authorization:
-                                    `Bearer ${token}`
-                            }
-                        }
-                    );
+                const headers = {
+                    headers: {
+                        Authorization:
+                            `Bearer ${token}`
+                    }
+                };
+
+                const [dashboardResponse, complaintsResponse] =
+                    await Promise.all([
+                        api.get(
+                            "/dashboard",
+                            headers
+                        ),
+                        api.get(
+                            "/complaints",
+                            headers
+                        ).catch(() => ({
+                            data: []
+                        }))
+                    ]);
 
                 setDashboard(
-                    response.data
+                    dashboardResponse.data
+                );
+
+                setAiComplaints(
+                    (complaintsResponse.data || [])
+                        .filter(
+                            (complaint) =>
+                                complaint.aiAnalysis
+                        )
+                        .sort(
+                            (a, b) =>
+                                PRIORITY_ORDER.indexOf(
+                                    a.aiAnalysis.priority
+                                ) -
+                                PRIORITY_ORDER.indexOf(
+                                    b.aiAnalysis.priority
+                                )
+                        )
                 );
 
             } catch (error) {
@@ -268,6 +328,127 @@ function AdminDashboard() {
                     }
                 />
 
+                <StatCard
+                    title="Critical AI Priority"
+                    value={criticalAiCount}
+                    color="bg-red-600"
+                    icon={
+                        <ClipboardDocumentListIcon className="w-7 h-7" />
+                    }
+                />
+
+                <StatCard
+                    title="High AI Priority"
+                    value={highAiCount}
+                    color="bg-orange-500"
+                    icon={
+                        <ClipboardDocumentListIcon className="w-7 h-7" />
+                    }
+                />
+
+            </div>
+
+            <div className="bg-white rounded-2xl shadow-md p-8 mb-10">
+                <div className="flex justify-between items-center mb-5">
+                    <h2 className="text-2xl font-semibold text-gray-800">
+                        AI Complaint Triage
+                    </h2>
+
+                    <button
+                        onClick={() =>
+                            navigate("/complaints")
+                        }
+                        className="text-blue-600 hover:text-blue-700 font-medium"
+                    >
+                        View All Complaints
+                    </button>
+                </div>
+
+                {aiComplaints.length === 0 ? (
+                    <p className="text-gray-500">
+                        No AI-classified complaints yet.
+                    </p>
+                ) : (
+                    <div className="space-y-3">
+                        {aiComplaints.slice(0, 8).map(
+                            (complaint) => (
+                                <div
+                                    key={complaint._id}
+                                    className="
+                                        flex
+                                        flex-wrap
+                                        items-center
+                                        justify-between
+                                        gap-3
+                                        border
+                                        border-gray-200
+                                        rounded-xl
+                                        p-4
+                                    "
+                                >
+                                    <div>
+                                        <p className="font-semibold text-gray-800">
+                                            {complaint.title}
+                                        </p>
+
+                                        {complaint.aiAnalysis
+                                            .summary && (
+                                            <p className="text-sm text-gray-500 mt-1">
+                                                {
+                                                    complaint
+                                                        .aiAnalysis
+                                                        .summary
+                                                }
+                                            </p>
+                                        )}
+                                    </div>
+
+                                    <div className="flex items-center gap-2">
+                                        <span className="px-3 py-1 rounded-full text-xs font-medium bg-indigo-100 text-indigo-700">
+                                            {formatLabel(
+                                                complaint
+                                                    .aiAnalysis
+                                                    .category
+                                            )}
+                                        </span>
+
+                                        <span
+                                            className={`
+                                                px-3
+                                                py-1
+                                                rounded-full
+                                                text-xs
+                                                font-medium
+                                                ${
+                                                    PRIORITY_BADGES[
+                                                        complaint
+                                                            .aiAnalysis
+                                                            .priority
+                                                    ] ||
+                                                    "bg-gray-100 text-gray-700"
+                                                }
+                                            `}
+                                        >
+                                            {formatLabel(
+                                                complaint
+                                                    .aiAnalysis
+                                                    .priority
+                                            )}
+                                        </span>
+
+                                        {complaint.aiAnalysis
+                                            .source ===
+                                            "manual" && (
+                                            <span className="px-3 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-600">
+                                                Overridden
+                                            </span>
+                                        )}
+                                    </div>
+                                </div>
+                            )
+                        )}
+                    </div>
+                )}
             </div>
 
             {/* Quick Actions */}

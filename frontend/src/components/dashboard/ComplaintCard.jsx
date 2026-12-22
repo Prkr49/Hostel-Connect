@@ -1,3 +1,45 @@
+import { useState } from "react";
+
+const AI_CATEGORIES = [
+    { value: "plumbing", label: "Plumbing" },
+    { value: "electrical", label: "Electrical" },
+    { value: "cleaning", label: "Cleaning" },
+    { value: "internet", label: "Internet" },
+    { value: "maintenance", label: "Maintenance" },
+    { value: "furniture", label: "Furniture" },
+    { value: "other", label: "Other" },
+    { value: "cleanliness", label: "Cleanliness" },
+    { value: "food", label: "Food" },
+    { value: "security", label: "Security" },
+    { value: "harassment", label: "Harassment" },
+    { value: "ragging", label: "Ragging" },
+    { value: "noise", label: "Noise" },
+    { value: "accommodation", label: "Accommodation" }
+];
+
+const AI_PRIORITIES = [
+    {
+        value: "critical",
+        label: "Critical",
+        className: "bg-red-100 text-red-700"
+    },
+    {
+        value: "high",
+        label: "High",
+        className: "bg-orange-100 text-orange-700"
+    },
+    {
+        value: "medium",
+        label: "Medium",
+        className: "bg-yellow-100 text-yellow-700"
+    },
+    {
+        value: "low",
+        label: "Low",
+        className: "bg-green-100 text-green-700"
+    }
+];
+
 const STATUS_STEPS = [
     {
         value: "submitted",
@@ -27,12 +69,59 @@ function formatDate(date) {
     return new Date(date).toLocaleString();
 }
 
+function formatLabel(value) {
+    return value
+        ? value
+              .replace("_", " ")
+              .replace(/\b\w/g, (char) => char.toUpperCase())
+        : "Unavailable";
+}
+
+function getPriorityBadgeClass(priority) {
+    return (
+        AI_PRIORITIES.find(
+            (item) => item.value === priority
+        )?.className || "bg-gray-100 text-gray-700"
+    );
+}
+
 function ComplaintCard({
     complaint,
     role,
     onStatusChange,
+    onAiOverride,
     onDelete
 }) {
+
+    const analysis = complaint.aiAnalysis;
+    const effectiveCategory =
+        analysis?.category || complaint.category;
+    const effectivePriority =
+        analysis?.priority || complaint.priority;
+
+    const [overrideCategory, setOverrideCategory] =
+        useState(effectiveCategory || "other");
+
+    const [overridePriority, setOverridePriority] =
+        useState(effectivePriority || "medium");
+
+    const [savingOverride, setSavingOverride] =
+        useState(false);
+
+    const handleOverrideSubmit = async () => {
+        if (!onAiOverride) return;
+
+        setSavingOverride(true);
+
+        try {
+            await onAiOverride(complaint._id, {
+                category: overrideCategory,
+                priority: overridePriority
+            });
+        } finally {
+            setSavingOverride(false);
+        }
+    };
 
     const currentStatusIndex = STATUS_STEPS.findIndex(
         (step) => step.value === complaint.status
@@ -133,6 +222,80 @@ function ComplaintCard({
             </div>
 
             <hr className="my-5" />
+
+            <div className="mb-6">
+                <div className="flex flex-wrap items-center gap-2 mb-3">
+                    <span className="text-sm font-semibold text-gray-700">
+                        AI Classification
+                    </span>
+
+                    {analysis ? (
+                        <>
+                            <span className="px-3 py-1 rounded-full text-xs font-medium bg-indigo-100 text-indigo-700">
+                                {formatLabel(effectiveCategory)}
+                            </span>
+
+                            <span
+                                className={`
+                                    px-3
+                                    py-1
+                                    rounded-full
+                                    text-xs
+                                    font-medium
+                                    ${getPriorityBadgeClass(
+                                        effectivePriority
+                                    )}
+                                `}
+                            >
+                                {formatLabel(
+                                    effectivePriority
+                                )} Priority
+                            </span>
+
+                            {analysis.source === "manual" && (
+                                <span className="px-3 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-600">
+                                    Manual Override
+                                </span>
+                            )}
+                        </>
+                    ) : (
+                        <span className="px-3 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-600">
+                            AI Unavailable
+                        </span>
+                    )}
+                </div>
+
+                {role === "admin" && analysis && (
+                    <div className="bg-indigo-50 rounded-xl p-4 space-y-2 text-sm text-gray-700">
+                        {analysis.summary && (
+                            <p>
+                                <span className="font-semibold">
+                                    Summary:{" "}
+                                </span>
+                                {analysis.summary}
+                            </p>
+                        )}
+
+                        {analysis.priorityReason && (
+                            <p>
+                                <span className="font-semibold">
+                                    Priority Reason:{" "}
+                                </span>
+                                {analysis.priorityReason}
+                            </p>
+                        )}
+
+                        {analysis.suggestedAction && (
+                            <p>
+                                <span className="font-semibold">
+                                    Suggested Action:{" "}
+                                </span>
+                                {analysis.suggestedAction}
+                            </p>
+                        )}
+                    </div>
+                )}
+            </div>
 
             {/* Complaint Timeline */}
 
@@ -343,6 +506,96 @@ function ComplaintCard({
                             Delete
                         </button>
 
+                    </div>
+
+                    <div className="mt-5 space-y-3">
+                        <p className="font-semibold text-gray-700">
+                            Override AI Classification
+                        </p>
+
+                        <div className="flex flex-wrap items-center gap-3">
+                            <select
+                                value={overrideCategory}
+                                onChange={(e) =>
+                                    setOverrideCategory(
+                                        e.target.value
+                                    )
+                                }
+                                className="
+                                    border
+                                    rounded-lg
+                                    p-2
+                                    flex-1
+                                    min-w-[160px]
+                                "
+                            >
+                                {AI_CATEGORIES.map(
+                                    (item) => (
+                                        <option
+                                            key={item.value}
+                                            value={item.value}
+                                        >
+                                            {item.label}
+                                        </option>
+                                    )
+                                )}
+                            </select>
+
+                            <select
+                                value={overridePriority}
+                                onChange={(e) =>
+                                    setOverridePriority(
+                                        e.target.value
+                                    )
+                                }
+                                className="
+                                    border
+                                    rounded-lg
+                                    p-2
+                                    flex-1
+                                    min-w-[140px]
+                                "
+                            >
+                                {AI_PRIORITIES.map(
+                                    (item) => (
+                                        <option
+                                            key={item.value}
+                                            value={item.value}
+                                        >
+                                            {item.label}
+                                        </option>
+                                    )
+                                )}
+                            </select>
+
+                            <button
+                                onClick={
+                                    handleOverrideSubmit
+                                }
+                                disabled={
+                                    savingOverride ||
+                                    (overrideCategory ===
+                                        effectiveCategory &&
+                                        overridePriority ===
+                                            effectivePriority)
+                                }
+                                className="
+                                    bg-indigo-600
+                                    hover:bg-indigo-700
+                                    disabled:bg-gray-400
+                                    disabled:cursor-not-allowed
+                                    text-white
+                                    px-5
+                                    py-2
+                                    rounded-lg
+                                    transition-all
+                                "
+                            >
+                                {savingOverride
+                                    ? "Saving..."
+                                    : "Save Override"}
+                            </button>
+                        </div>
                     </div>
                 </>
             )}
