@@ -1,8 +1,13 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { EnvelopeIcon } from "@heroicons/react/24/outline";
+import {
+  CheckCircleIcon,
+  EnvelopeIcon,
+  ExclamationCircleIcon,
+} from "@heroicons/react/24/outline";
 import api from "../services/api";
 import AuthLayout from "../components/auth/AuthLayout";
+import AuthCard from "../components/auth/AuthCard";
 import AuthInput from "../components/auth/AuthInput";
 import AuthButton from "../components/auth/AuthButton";
 
@@ -26,7 +31,6 @@ export default function ForgotPassword() {
       await api.post("/auth/forgot-password", { email });
       setSubmitted(true);
     } catch (err) {
-      // If the endpoint isn't available, show a helpful fallback message.
       if (err.response?.status === 404) {
         setError("Password reset isn't available online yet. Please contact your hostel administrator to reset your password.");
       } else {
@@ -38,62 +42,61 @@ export default function ForgotPassword() {
   };
 
   return (
-    <AuthLayout
-      title="Reset your password"
-      subtitle="Enter your email and we'll help you get back into your account."
-    >
-      {submitted ? (
-        <div className="space-y-5">
-          <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-3 text-sm text-emerald-800">
-            If an account exists for <span className="font-medium">{email}</span>, password reset instructions have been sent.
-          </div>
-          <p className="text-sm text-slate-600 leading-relaxed">
-            Didn&apos;t receive anything? Check your spam folder or contact your hostel administrator.
-          </p>
-          <Link
-            to="/login"
-            className="inline-flex w-full items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50 transition-colors"
-          >
-            Back to sign in
-          </Link>
-        </div>
-      ) : (
-        <form onSubmit={handleSubmit} className="space-y-4">
-          {error && (
-            <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-700" role="alert">
-              {error}
+    <AuthLayout>
+      <AuthCard
+        title="Reset your password"
+        subtitle="Enter your email and we'll help you get back into your account."
+      >
+        {submitted ? (
+          <div className="auth-form">
+            <div className="auth-alert auth-alert-success" role="status">
+              <CheckCircleIcon className="w-5 h-5" />
+              <span>
+                If an account exists for <strong>{email}</strong>, password reset instructions have been sent.
+              </span>
             </div>
-          )}
-
-          <AuthInput
-            label="Email"
-            type="email"
-            name="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="you@example.com"
-            autoComplete="email"
-            required
-            icon={<EnvelopeIcon className="w-[18px] h-[18px]" />}
-          />
-
-          <div className="pt-2">
-            <AuthButton text="Send reset instructions" loading={loading} />
+            <p className="auth-success-note">
+              Didn&apos;t receive anything? Check your spam folder or contact your hostel administrator.
+            </p>
+            <Link to="/login" className="auth-secondary-btn">
+              Back to sign in
+            </Link>
           </div>
-        </form>
-      )}
+        ) : (
+          <form onSubmit={handleSubmit} className="auth-form">
+            {error && (
+              <div className="auth-alert auth-alert-error" role="alert">
+                <ExclamationCircleIcon className="w-5 h-5" />
+                <span>{error}</span>
+              </div>
+            )}
 
-      {!submitted && (
-        <p className="mt-6 text-center text-sm text-slate-600">
-          Remembered your password?{" "}
-          <Link
-            to="/login"
-            className="font-medium text-blue-600 hover:text-blue-700 hover:underline underline-offset-4"
-          >
-            Sign in
-          </Link>
-        </p>
-      )}
+            <AuthInput
+              label="Email"
+              type="email"
+              name="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="you@example.com"
+              autoComplete="email"
+              required
+              disabled={loading}
+              icon={<EnvelopeIcon className="w-[18px] h-[18px]" />}
+            />
+
+            <AuthButton text="Send reset instructions" loading={loading} />
+          </form>
+        )}
+
+        {!submitted && (
+          <p className="auth-footer">
+            Remembered your password?{" "}
+            <Link to="/login" className="auth-link">
+              Sign in
+            </Link>
+          </p>
+        )}
+      </AuthCard>
     </AuthLayout>
   );
 }

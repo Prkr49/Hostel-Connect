@@ -1,7 +1,13 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import {
+  EnvelopeIcon,
+  ExclamationCircleIcon,
+  UserIcon,
+} from "@heroicons/react/24/outline";
 import api from "../services/api";
 import AuthLayout from "../components/auth/AuthLayout";
+import AuthCard from "../components/auth/AuthCard";
 import AuthInput from "../components/auth/AuthInput";
 import PasswordInput from "../components/auth/PasswordInput";
 import AuthButton from "../components/auth/AuthButton";
@@ -53,72 +59,76 @@ export default function Register() {
   };
 
   return (
-    <AuthLayout
-      title="Create your account"
-      subtitle="Get started with HostelConnect."
-    >
-      <form onSubmit={register} className="space-y-4">
-        {error && (
-          <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-700" role="alert">
-            {error}
-          </div>
-        )}
+    <AuthLayout>
+      <AuthCard
+        title="Create your account"
+        subtitle="Join HostelConnect and simplify everyday hostel life."
+      >
+        <form onSubmit={register} className="auth-form">
+          {error && (
+            <div className="auth-alert auth-alert-error" role="alert">
+              <ExclamationCircleIcon className="w-5 h-5" />
+              <span>{error}</span>
+            </div>
+          )}
 
-        <AuthInput
-          label="Full name"
-          name="name"
-          value={form.name}
-          onChange={handleChange}
-          placeholder="Your full name"
-          autoComplete="name"
-          required
-        />
+          <AuthInput
+            label="Full name"
+            name="name"
+            value={form.name}
+            onChange={handleChange}
+            placeholder="Your full name"
+            autoComplete="name"
+            required
+            disabled={loading}
+            icon={<UserIcon className="w-[18px] h-[18px]" />}
+          />
 
-        <AuthInput
-          label="Email"
-          type="email"
-          name="email"
-          value={form.email}
-          onChange={handleChange}
-          placeholder="you@example.com"
-          autoComplete="email"
-          required
-        />
+          <AuthInput
+            label="Email"
+            type="email"
+            name="email"
+            value={form.email}
+            onChange={handleChange}
+            placeholder="you@example.com"
+            autoComplete="email"
+            required
+            disabled={loading}
+            icon={<EnvelopeIcon className="w-[18px] h-[18px]" />}
+          />
 
-        <PasswordInput
-          label="Password"
-          name="password"
-          value={form.password}
-          onChange={handleChange}
-          placeholder="Create a password"
-          autoComplete="new-password"
-          required
-        />
+          <PasswordInput
+            label="Password"
+            name="password"
+            value={form.password}
+            onChange={handleChange}
+            placeholder="Create a password"
+            autoComplete="new-password"
+            required
+            disabled={loading}
+          />
 
-        <PasswordInput
-          label="Confirm password"
-          name="confirmPassword"
-          value={form.confirmPassword}
-          onChange={handleChange}
-          placeholder="Confirm your password"
-          autoComplete="new-password"
-          required
-        />
+          <PasswordInput
+            label="Confirm password"
+            name="confirmPassword"
+            value={form.confirmPassword}
+            onChange={handleChange}
+            placeholder="Confirm your password"
+            autoComplete="new-password"
+            required
+            disabled={loading}
+          />
 
-        <div className="pt-2">
           <AuthButton text="Create account" loading={loading} />
-        </div>
-      </form>
+        </form>
 
-      <p className="mt-6 text-center text-sm text-slate-600">
-        Already have an account?{" "}
-        <Link
-          to="/login"
-          className="font-medium text-blue-600 hover:text-blue-700 hover:underline underline-offset-4"
-        >
-          Sign in
-        </Link>
-      </p>
+        <p className="auth-footer">
+          Already have an account?{" "}
+          <Link to="/login" className="auth-link">
+            Sign in
+          </Link>
+        </p>
+      </AuthCard>
     </AuthLayout>
   );
 }
