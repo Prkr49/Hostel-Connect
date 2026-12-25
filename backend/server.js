@@ -21,10 +21,15 @@ const cors = require("cors");
 const app = express();
 
 app.use(cors());
-
-connectDB();
-
 app.use(express.json());
+
+connectDB().catch((err) => {
+  console.error("Initial MongoDB connection error:", err.message);
+});
+
+app.get("/", (req, res) => {
+  res.json({ status: "ok", service: "HostelConnect API" });
+});
 
 app.use("/notices", noticeRoutes);
 app.use("/auth", userRoutes);
@@ -37,6 +42,10 @@ app.use("/api/ai", aiComplaintRoutes);
 
 const PORT = process.env.PORT || 5000;
 
-app.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
-});
+if (require.main === module) {
+  app.listen(PORT, () => {
+    console.log(`Server running on port ${PORT}`);
+  });
+}
+
+module.exports = app;
