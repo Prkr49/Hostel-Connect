@@ -7,6 +7,7 @@ import AuthCard from "../components/auth/AuthCard";
 import AuthInput from "../components/auth/AuthInput";
 import PasswordInput from "../components/auth/PasswordInput";
 import AuthButton from "../components/auth/AuthButton";
+import GoogleSignInButton from "../components/auth/GoogleSignInButton";
 
 function Login() {
   const navigate = useNavigate();
@@ -125,6 +126,12 @@ function Login() {
 
           <AuthButton text="Login" loading={loading} />
         </form>
+
+        <GoogleSignInButton
+          text="signin_with"
+          onError={setError}
+          disabled={loading}
+        />
 
         <p className="auth-footer">
           Don&apos;t have an account?{" "}

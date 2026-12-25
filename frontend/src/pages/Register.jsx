@@ -11,6 +11,7 @@ import AuthCard from "../components/auth/AuthCard";
 import AuthInput from "../components/auth/AuthInput";
 import PasswordInput from "../components/auth/PasswordInput";
 import AuthButton from "../components/auth/AuthButton";
+import GoogleSignInButton from "../components/auth/GoogleSignInButton";
 
 export default function Register() {
   const navigate = useNavigate();
@@ -121,6 +122,12 @@ export default function Register() {
 
           <AuthButton text="Create account" loading={loading} />
         </form>
+
+        <GoogleSignInButton
+          text="signup_with"
+          onError={setError}
+          disabled={loading}
+        />
 
         <p className="auth-footer">
           Already have an account?{" "}
