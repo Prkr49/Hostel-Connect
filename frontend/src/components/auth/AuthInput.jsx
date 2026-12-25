@@ -10,13 +10,15 @@ function AuthInput({
   autoComplete,
   disabled = false,
 }) {
-  const id = name || label.toLowerCase().replace(/\s+/g, "-");
+  const id = name || (label ? label.toLowerCase().replace(/\s+/g, "-") : undefined);
 
   return (
     <div className="auth-field">
-      <label htmlFor={id} className="auth-label">
-        {label}
-      </label>
+      {label && (
+        <label htmlFor={id} className="sr-only">
+          {label}
+        </label>
+      )}
       <div className="auth-input-group">
         {icon && <span className="auth-input-icon">{icon}</span>}
         <input
@@ -25,7 +27,7 @@ function AuthInput({
           name={name}
           value={value}
           onChange={onChange}
-          placeholder={placeholder}
+          placeholder={placeholder || label}
           required={required}
           autoComplete={autoComplete}
           disabled={disabled}

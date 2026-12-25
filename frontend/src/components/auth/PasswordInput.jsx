@@ -8,10 +8,9 @@ import {
 function PasswordInput({
   value,
   onChange,
-  placeholder = "Enter your password",
+  placeholder = "Password",
   name = "password",
   label = "Password",
-  labelRight,
   required = false,
   autoComplete = "current-password",
   disabled = false,
@@ -21,15 +20,10 @@ function PasswordInput({
 
   return (
     <div className="auth-field">
-      {(label || labelRight) && (
-        <div className="auth-label-row">
-          {label && (
-            <label htmlFor={id} className="auth-label">
-              {label}
-            </label>
-          )}
-          {labelRight}
-        </div>
+      {label && (
+        <label htmlFor={id} className="sr-only">
+          {label}
+        </label>
       )}
       <div className="auth-input-group">
         <span className="auth-input-icon">

@@ -72,8 +72,8 @@ function Login() {
   return (
     <AuthLayout>
       <AuthCard
-        title="Welcome back"
-        subtitle="Sign in to manage your hostel with HostelConnect."
+        title="Welcome Back"
+        subtitle="Login to your HostelConnect account"
       >
         <form onSubmit={handleLogin} className="auth-form">
           {error && (
@@ -88,7 +88,7 @@ function Login() {
             type="email"
             name="email"
             value={email}
-            placeholder="you@example.com"
+            placeholder="Email"
             onChange={(e) => setEmail(e.target.value)}
             autoComplete="email"
             required
@@ -101,15 +101,10 @@ function Login() {
             name="password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            placeholder="Enter your password"
+            placeholder="Password"
             autoComplete="current-password"
             required
             disabled={loading}
-            labelRight={
-              <Link to="/forgot-password" className="auth-link">
-                Forgot password?
-              </Link>
-            }
           />
 
           <div className="auth-options-row">
@@ -123,15 +118,18 @@ function Login() {
               />
               Remember me
             </label>
+            <Link to="/forgot-password" className="auth-link">
+              Forgot password?
+            </Link>
           </div>
 
-          <AuthButton text="Sign in" loading={loading} />
+          <AuthButton text="Login" loading={loading} />
         </form>
 
         <p className="auth-footer">
           Don&apos;t have an account?{" "}
           <Link to="/register" className="auth-link">
-            Create an account
+            Register
           </Link>
         </p>
       </AuthCard>
